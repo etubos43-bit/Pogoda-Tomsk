@@ -33,7 +33,7 @@ object WeatherRepository {
     fun fetchWeather(config: WidgetCityConfig): WeatherData? {
         return try {
             val tzEncoded = URLEncoder.encode(config.timeZone, "UTF-8")
-            val urlStr = "https://api.open-meteo.com/v1/forecast"
+            val urlStr = "https://api.open-meteo.com/v1/forecast" +
                     "?latitude=${config.lat}" +
                     "&longitude=${config.lon}" +
                     "&current=temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,wind_speed_10m,weather_code" +

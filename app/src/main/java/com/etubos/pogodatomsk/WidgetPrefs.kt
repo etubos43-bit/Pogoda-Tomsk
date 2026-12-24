@@ -31,6 +31,18 @@ object WidgetPrefs {
         return WidgetCityConfig(city, lat, lon, tz)
     }
 
+    fun isDailyMode(context: Context, widgetId: Int): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean("daily_mode_$widgetId", false)
+    }
+
+    fun toggleDailyMode(context: Context, widgetId: Int): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val nextMode = !prefs.getBoolean("daily_mode_$widgetId", false)
+        prefs.edit().putBoolean("daily_mode_$widgetId", nextMode).apply()
+        return nextMode
+    }
+
     fun deleteConfig(context: Context, widgetId: Int) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit()
@@ -38,6 +50,7 @@ object WidgetPrefs {
             .remove("lat_$widgetId")
             .remove("lon_$widgetId")
             .remove("tz_$widgetId")
+            .remove("daily_mode_$widgetId")
             .apply()
     }
 }

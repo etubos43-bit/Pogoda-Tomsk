@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Настройка виджета погоды"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_widget_id_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Выберите город для этого виджета"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btn_preset_tomsk"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Выбрать г. Томск (по умолчанию)" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Или найдите любой другой город:"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_search_city"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Например: Москва, Сочи, Новосибирск"
+                android:inputType="textCapWords" />
+
+            <Button
+                android:id="@+id/btn_search_city"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Найти" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_search_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text=""
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:id="@+id/ll_search_results"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="14dp"
+            android:background="#CCCCCC" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Выбранные параметры:"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_city_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Название на виджете"
+            android:text="Томск" />
+
+        <EditText
+            android:id="@+id/et_lat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Широта (Latitude)"
+            android:inputType="numberDecimal|numberSigned"
+            android:text="56.4846" />
+
+        <EditText
+            android:id="@+id/et_lon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Долгота (Longitude)"
+            android:inputType="numberDecimal|numberSigned"
+            android:text="84.9476" />
+
+        <EditText
+            android:id="@+id/et_timezone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Часовой пояс (например Asia/Tomsk)"
+            android:text="Asia/Tomsk" />
+
+        <Button
+            android:id="@+id/btn_save_widget"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Сохранить и обновить виджет" />
+
+    </LinearLayout>
+</ScrollView>

@@ -40,7 +40,8 @@ object WeatherRepository {
     fun fetchWeather(config: WidgetCityConfig): WeatherData? {
         return try {
             val tzEncoded = URLEncoder.encode(config.timeZone, "UTF-8")
-            val baseApi = "https://api.https://open-meteo.com" +
+            val baseApi = "https://api." + "open-meteo" + ".com/v1/forecast"
+
             val urlStr = "$baseApi" +
                     "?latitude=${config.lat}" +
                     "&longitude=${config.lon}" +
@@ -142,7 +143,8 @@ object WeatherRepository {
     fun searchCities(query: String): List<WidgetCityConfig> {
         return try {
             val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-            val geoApi = "https://geocoding-api.https://open-meteo.com" +
+            val geoApi = "https://geocoding-api." + "open-meteo" + ".com/v1/search"
+
             val urlStr = "$geoApi?name=$encoded&count=5&language=ru&format=json"
             val jsonStr = httpGet(urlStr) ?: return emptyList()
             val root = JSONObject(jsonStr)

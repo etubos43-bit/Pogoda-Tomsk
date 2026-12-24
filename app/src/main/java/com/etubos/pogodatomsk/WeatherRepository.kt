@@ -15,6 +15,12 @@ data class HourlyItem(
     val temp: Int
 )
 
+data class DailyItem(
+    val dayLabel: String,
+    val maxTemp: Int,
+    val minTemp: Int
+)
+
 data class WeatherData(
     val tempNow: Int,
     val apparentTemp: Int,
@@ -25,6 +31,7 @@ data class WeatherData(
     val dayMaxTemp: Int,
     val nightMinTemp: Int,
     val hourly: List<HourlyItem>,
+    val dailyList: List<DailyItem>,
     val updatedAt: String
 )
 
@@ -33,7 +40,8 @@ object WeatherRepository {
     fun fetchWeather(config: WidgetCityConfig): WeatherData? {
         return try {
             val tzEncoded = URLEncoder.encode(config.timeZone, "UTF-8")
-            val urlStr = "https://api.open-meteo.com/v1/forecast" +
+            val baseApi = "https://api.https://open-meteo.com" +
+            val urlStr = "$baseApi" +
                     "?latitude=${config.lat}" +
                     "&longitude=${config.lon}" +
                     "&current=temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,wind_speed_10m,weather_code" +
@@ -41,7 +49,7 @@ object WeatherRepository {
                     "&daily=temperature_2m_max,temperature_2m_min" +
                     "&wind_speed_unit=ms" +
                     "&timezone=$tzEncoded" +
-                    "&forecast_days=2"
+                    "&forecast_days=6"
 
             val jsonStr = httpGet(urlStr) ?: return null
             val root = JSONObject(jsonStr)
@@ -54,11 +62,31 @@ object WeatherRepository {
             val pressureMmHg = (pressureHpa * 0.750062).roundToInt()
             val windSpeed = current.getDouble("wind_speed_10m").roundToInt()
             val weatherCode = current.getInt("weather_code")
-            val currentTimeIso = current.getString("time") // YYYY-MM-DDTHH:MM
+            val currentTimeIso = current.getString("time")
 
             val daily = root.getJSONObject("daily")
-            val dayMax = daily.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()
-            val nightMin = daily.getJSONArray("temperature_2m_min").getDouble(0).roundToInt()
+            val dailyDates = daily.getJSONArray("time")
+            val dailyMaxArr = daily.getJSONArray("temperature_2m_max")
+            val dailyMinArr = daily.getJSONArray("temperature_2m_min")
+
+            val dayMax = dailyMaxArr.getDouble(0).roundToInt()
+            val nightMin = dailyMinArr.getDouble(0).roundToInt()
+
+            val inDateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            val outDayFmt = SimpleDateFormat("EEE, d", Locale("ru"))
+            val dailyItems = mutableListOf<DailyItem>()
+            for (i in 1 until dailyDates.length()) {
+                val rawDate = dailyDates.getString(i)
+                val label = try {
+                    val parsed = inDateFmt.parse(rawDate)
+                    if (parsed != null) outDayFmt.format(parsed).replaceFirstChar { it.uppercase() } else rawDate.takeLast(5)
+                } catch (_: Exception) {
+                    rawDate.takeLast(5)
+                }
+                val dMax = dailyMaxArr.getDouble(i).roundToInt()
+                val dMin = dailyMinArr.getDouble(i).roundToInt()
+                dailyItems.add(DailyItem(label, dMax, dMin))
+            }
 
             val hourlyObj = root.getJSONObject("hourly")
             val timesArr = hourlyObj.getJSONArray("time")
@@ -102,6 +130,7 @@ object WeatherRepository {
                 dayMaxTemp = dayMax,
                 nightMinTemp = nightMin,
                 hourly = hourlyList,
+                dailyList = dailyItems,
                 updatedAt = updatedStr
             )
         } catch (e: Exception) {
@@ -113,7 +142,8 @@ object WeatherRepository {
     fun searchCities(query: String): List<WidgetCityConfig> {
         return try {
             val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-            val urlStr = "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=5&language=ru&format=json"
+            val geoApi = "https://geocoding-api.https://open-meteo.com" +
+            val urlStr = "$geoApi?name=$encoded&count=5&language=ru&format=json"
             val jsonStr = httpGet(urlStr) ?: return emptyList()
             val root = JSONObject(jsonStr)
             if (!root.has("results")) return emptyList()
